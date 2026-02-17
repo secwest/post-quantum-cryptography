@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post-Quantum Cryptography — ML-KEM &amp; HQC Reference</title>
+<meta name="description" content="Interactive reference for NIST post-quantum cryptographic standards: ML-KEM (FIPS 203) lattice-based and HQC code-based key encapsulation mechanisms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0a0e17}
+::-webkit-scrollbar-thumb{background:#1e293b;border-radius:3px}
+body{background:#060a12;color:#e2e8f0;font-family:'Segoe UI','Helvetica Neue',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{text-decoration:none}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .6s ease both}
+.fade-in-d1{animation:fadeIn .8s ease both}
+.fade-in-d2{animation:fadeIn 1s ease both}
+.fade-in-d3{animation:fadeIn 1.2s ease both}
+.fade-in-d4{animation:fadeIn 1.4s ease both}
+
+/* Particle canvas */
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+#particles canvas{width:100%;height:100%}
+.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,#22d3ee06 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,#f59e0b06 0%,transparent 50%)}
+
+/* Layout */
+.content{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:40px 24px 60px}
+.mono{font-family:'JetBrains Mono',monospace}
+.grotesk{font-family:'Space Grotesk',sans-serif}
+.section-label{font-size:9px;font-family:'JetBrains Mono',monospace;color:#475569;letter-spacing:2px;margin-bottom:12px}
+
+/* Hero */
+.hero{margin-bottom:48px}
+.hero h1{font-size:36px;font-weight:700;font-family:'Space Grotesk',sans-serif;line-height:1.15;margin-bottom:12px}
+.hero h1 .gradient{background:linear-gradient(135deg,#22d3ee,#a78bfa,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:15px;color:#8896a6;line-height:1.7;max-width:640px}
+
+/* Cards grid */
+.threat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:40px}
+@media(max-width:700px){.threat-grid{grid-template-columns:1fr}}
+.threat-card{padding:16px;background:#0c1220;border:1px solid #1e293b;border-radius:8px}
+.threat-card .icon{font-size:20px;margin-bottom:8px}
+.threat-card .label{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-bottom:6px}
+.threat-card .value{font-size:11px;color:#8896a6;line-height:1.5}
+
+/* Size comparison */
+.panel{background:#0c1220;border:1px solid #1e293b;border-radius:8px;padding:16px 20px;margin-bottom:40px}
+.size-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.size-label{width:110px;font-size:11px;font-family:'JetBrains Mono',monospace;text-align:right;flex-shrink:0}
+.size-bars{flex:1;display:flex;flex-direction:column;gap:3px}
+.size-bar-row{display:flex;align-items:center;gap:6px}
+.size-bar-tag{font-size:8px;color:#64748b;width:16px;flex-shrink:0}
+.size-bar{height:10px;border-radius:2px;min-width:2px;transition:width .8s ease}
+.size-bar-val{font-size:9px;color:#64748b;font-family:monospace;flex-shrink:0}
+.size-legend{font-size:9px;color:#475569;text-align:center;margin-top:8px;font-style:italic}
+
+/* Timeline */
+.timeline{display:flex;gap:0;position:relative;margin-bottom:40px}
+.timeline-line{position:absolute;top:12px;left:28px;right:28px;height:1px;background:linear-gradient(90deg,#22d3ee30,#a78bfa30,#f59e0b30)}
+.timeline-item{flex:1;text-align:center;position:relative;opacity:0;transform:translateY(10px);transition:all .4s ease}
+.timeline-item.visible{opacity:1;transform:translateY(0)}
+.timeline-dot{width:8px;height:8px;border-radius:50%;margin:8px auto;position:relative;z-index:1}
+.timeline-year{font-size:11px;font-weight:700;color:#94a3b8;font-family:'JetBrains Mono',monospace;margin-bottom:2px}
+.timeline-event{font-size:9px;font-weight:600;color:#b0bec5;margin-bottom:2px}
+.timeline-desc{font-size:8px;color:#64748b;line-height:1.4;padding:0 4px}
+
+/* KEM explainer */
+.kem-box{margin-bottom:40px;padding:20px 24px;background:#0c1220;border:1px solid #1e293b;border-radius:8px}
+.kem-box .text{font-size:13px;color:#b0bec5;line-height:1.7}
+
+/* Scheme cards */
+.scheme-card{background:#0c1220;border-radius:8px;overflow:hidden;transition:all .3s ease;margin-bottom:12px}
+.scheme-header{padding:16px 20px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:background .3s}
+.scheme-header:hover{background:rgba(255,255,255,.02)}
+.scheme-icon{width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.scheme-meta{flex:1}
+.scheme-name{font-size:18px;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.scheme-std{font-size:10px;color:#64748b;font-family:monospace;margin-left:8px}
+.scheme-sub{font-size:11px;color:#8896a6;margin-top:2px}
+.scheme-arrow{font-size:18px;opacity:.5;transition:transform .3s}
+.scheme-arrow.open{transform:rotate(180deg)}
+.scheme-body{padding:0 20px 20px;display:none}
+.scheme-body.open{display:block;animation:fadeIn .3s ease}
+
+/* Hard problem box */
+.hard-problem{padding:10px 14px;background:#080c14;border-radius:6px;margin-bottom:14px}
+.hard-problem .hp-label{font-size:8px;font-family:monospace;color:#475569;letter-spacing:1.5px;margin-bottom:6px}
+.hard-problem .hp-name{font-size:12px;font-family:'JetBrains Mono',monospace;margin-bottom:6px}
+.hard-problem .hp-math{font-size:13px;color:#e2e8f0;font-family:'JetBrains Mono',monospace;padding:8px 10px;border-radius:4px;word-break:break-word;line-height:1.6}
+
+/* Phases */
+.phase-item{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start}
+.phase-num{width:18px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:9px;font-weight:700}
+.phase-text{font-size:11px;color:#b0bec5;line-height:1.5}
+
+/* Tables */
+.data-table{width:100%;border-collapse:collapse;font-size:11px;font-family:'JetBrains Mono',monospace}
+.data-table th{padding:6px 8px;text-align:left;color:#475569;font-size:9px;font-weight:400;letter-spacing:.5px}
+.data-table td{padding:6px 8px;color:#b0bec5}
+
+/* Strengths/Concerns */
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:600px){.sc-grid{grid-template-columns:1fr}}
+.sc-item{font-size:10px;color:#8896a6;line-height:1.5;margin-bottom:4px;padding-left:10px}
+
+/* Viz link button */
+.viz-link{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:6px;transition:all .2s;cursor:pointer;font-size:12px;font-weight:600}
+.viz-link:hover{filter:brightness(1.3)}
+
+/* Viz cards */
+.viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:48px}
+@media(max-width:600px){.viz-grid{grid-template-columns:1fr}}
+.viz-card{display:block;padding:20px;background:#0c1220;border-radius:8px;transition:all .3s ease;position:relative;overflow:hidden}
+.viz-card:hover{box-shadow:0 0 24px rgba(255,255,255,.05)}
+.viz-card .glow{position:absolute;top:0;right:0;width:80px;height:80px;pointer-events:none}
+.viz-card .name{font-size:20px;font-weight:700;font-family:'Space Grotesk',sans-serif;margin-bottom:4px}
+.viz-card .sub{font-size:11px;color:#64748b;margin-bottom:10px}
+.viz-card .desc{font-size:10px;color:#8896a6;line-height:1.5;margin-bottom:12px}
+.viz-card .cta{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+
+/* Comparison table */
+.cmp-table{overflow-x:auto}
+
+/* Footer */
+.footer{text-align:center;padding-top:20px;border-top:1px solid #1e293b}
+.footer span{font-size:10px;color:#334155;font-family:'JetBrains Mono',monospace}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div id="particles"><canvas id="pcanvas"></canvas></div>
+<div class="bg-glow"></div>
+
+<div class="content">
+
+  <!-- Hero -->
+  <div class="hero fade-in">
+    <div class="section-label" style="letter-spacing:3px;margin-bottom:12px">CRYPTOGRAPHIC REFERENCE</div>
+    <h1><span>Post-Quantum </span><span class="gradient">Cryptography</span></h1>
+    <p>Quantum computers running Shor's algorithm will break RSA, Diffie-Hellman, and elliptic curve cryptography. Post-quantum cryptography replaces these with mathematical problems that resist both classical and quantum attacks. NIST has standardized two complementary approaches: <span style="color:#22d3ee">lattice-based</span> and <span style="color:#f59e0b">code-based</span> key encapsulation mechanisms.</p>
+  </div>
+
+  <!-- Threat cards -->
+  <div class="threat-grid fade-in-d1">
+    <div class="threat-card" style="border-top:2px solid #ef444440">
+      <div class="icon">⚛</div>
+      <div class="label" style="color:#ef4444">Quantum Threat</div>
+      <div class="value">Shor's algorithm breaks RSA, DH, ECDH in polynomial time on a fault-tolerant quantum computer</div>
+    </div>
+    <div class="threat-card" style="border-top:2px solid #f59e0b40">
+      <div class="icon">📡</div>
+      <div class="label" style="color:#f59e0b">Harvest Now, Decrypt Later</div>
+      <div class="value">Adversaries collecting encrypted traffic today will decrypt it once quantum hardware matures</div>
+    </div>
+    <div class="threat-card" style="border-top:2px solid #34d39940">
+      <div class="icon">🛡</div>
+      <div class="label" style="color:#34d399">Defense in Depth</div>
+      <div class="value">Two independent hard problems (lattices + codes) — if one falls, the other still protects</div>
+    </div>
+  </div>
+
+  <!-- Size comparison -->
+  <div class="fade-in-d2">
+    <div class="section-label">KEY &amp; CIPHERTEXT SIZES — 128-BIT SECURITY</div>
+    <div class="panel" id="sizeChart"></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="fade-in-d2">
+    <div class="section-label">STANDARDIZATION TIMELINE</div>
+    <div class="timeline" id="timeline">
+      <div class="timeline-line"></div>
+    </div>
+  </div>
+
+  <!-- KEM explainer -->
+  <div class="kem-box fade-in-d2">
+    <div class="section-label" style="margin-bottom:10px">HOW KEY ENCAPSULATION WORKS</div>
+    <div class="text">A Key Encapsulation Mechanism (KEM) is the asymmetric primitive that replaces Diffie-Hellman in post-quantum protocols. It has three operations: <span style="color:#22d3ee">KeyGen</span> produces a public/private keypair, <span style="color:#f59e0b">Encaps</span> takes the public key and outputs a ciphertext plus a shared secret, and <span style="color:#34d399">Decaps</span> uses the private key to recover the same shared secret from the ciphertext. Both ML-KEM and HQC achieve <span style="color:#a78bfa">IND-CCA2</span> security (indistinguishability under adaptive chosen-ciphertext attack) via the Fujisaki-Okamoto transform, which re-encrypts during decapsulation to detect tampered ciphertexts and uses implicit rejection to prevent oracles.</div>
+  </div>
+
+  <!-- Scheme cards -->
+  <div class="fade-in-d3">
+    <div class="section-label">STANDARDIZED ALGORITHMS</div>
+    <div id="schemes"></div>
+  </div>
+
+  <!-- Comparison table -->
+  <div class="fade-in-d3" style="margin-bottom:40px">
+    <div class="section-label">HEAD-TO-HEAD COMPARISON</div>
+    <div class="panel cmp-table" id="comparison"></div>
+  </div>
+
+  <!-- Viz links -->
+  <div class="fade-in-d4">
+    <div class="section-label">INTERACTIVE 3D VISUALIZATIONS</div>
+    <div class="viz-grid" id="vizLinks"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>© 2026 Dragos Ruiu</span>
+  </div>
+
+</div>
+
+<script>
+/* ── Data ── */
+const SCHEMES = [
+  {
+    id:"mlkem", name:"ML-KEM", fullName:"Module Lattice Key Encapsulation",
+    standard:"FIPS 203", family:"Lattice-based",
+    hardProblem:"Module Learning With Errors (M-LWE)",
+    mathCore:"t\u0302 = \u00c2\xb7\u015d + \u00ea  mod q  over  \u2124q[X]/(X\u00b2\u2075\u2076+1)",
+    color:"#22d3ee", symbol:"\u039b",
+    vizUrl:"https://secwest.github.io/mlkem-stack/",
+    params:[
+      {level:"ML-KEM-512",sec:"128-bit (NIST 1)",ek:"800 B",ct:"768 B",ss:"32 B"},
+      {level:"ML-KEM-768",sec:"192-bit (NIST 3)",ek:"1,184 B",ct:"1,088 B",ss:"32 B"},
+      {level:"ML-KEM-1024",sec:"256-bit (NIST 5)",ek:"1,568 B",ct:"1,568 B",ss:"32 B"},
+    ],
+    phases:[
+      "KEYGEN: Generate M-LWE instance (\u00c2, t\u0302=\u00c2\xb7\u015d+\u00ea)",
+      "ENCAPS: Encrypt random seed under public key with fresh noise",
+      "DECAPS: Decrypt, verify via FO re-encryption, output shared secret"
+    ],
+    strengths:[
+      "Smallest key + ciphertext sizes of any PQC KEM",
+      "Fastest encaps/decaps (~50\u03bcs on modern x86)",
+      "Well-studied lattice assumptions with deep reduction proofs",
+      "Simple constant-time implementation (CBD sampler, NTT butterfly)"
+    ],
+    concerns:[
+      "Algebraic structure in \u2124q[X]/(X\u00b2\u2075\u2076+1) could enable future ring attacks",
+      "All NIST PQC KEMs are lattice-based \u2014 monoculture risk",
+      "Decryption failure rate nonzero (though \u22482\u207b\u00b9\u2076\u2074)"
+    ],
+    overview:"ML-KEM constructs a noisy linear system over polynomial rings. The public key is a matrix-vector product A\xb7s+e where s is a secret vector with small coefficients and e is a small error vector. The Module-LWE assumption states that this looks random to any efficient adversary. Encapsulation creates a second noisy instance using the public key, encoding a random seed at the midpoint of \u2124q so it survives the noise. Decapsulation uses the secret key to cancel the shared algebraic terms, isolate the encoded seed, and verify ciphertext integrity via Fujisaki-Okamoto re-encryption."
+  },
+  {
+    id:"hqc", name:"HQC", fullName:"Hamming Quasi-Cyclic",
+    standard:"NIST Round 4 \u2192 Standardization", family:"Code-based",
+    hardProblem:"Decisional Quasi-Cyclic Syndrome Decoding (DQCSD)",
+    mathCore:"s = x \u2295 h\xb7y  over  F\u2082[X]/(X\u207f\u22121),  wt(x)=wt(y)=\u03c9",
+    color:"#f59e0b", symbol:"\ud835\udca2",
+    vizUrl:"https://secwest.github.io/hqc-stack/",
+    params:[
+      {level:"HQC-128",sec:"128-bit (NIST 1)",ek:"2,249 B",ct:"4,497 B",ss:"32 B"},
+      {level:"HQC-192",sec:"192-bit (NIST 3)",ek:"4,522 B",ct:"9,026 B",ss:"32 B"},
+      {level:"HQC-256",sec:"256-bit (NIST 5)",ek:"7,245 B",ct:"14,469 B",ss:"32 B"},
+    ],
+    phases:[
+      "KEYGEN: Generate QCSD instance (h, s=x\u2295h\xb7y) with sparse secrets",
+      "ENCAPS: Encode message via Reed-Solomon\u2218Reed-Muller, mask with syndrome product",
+      "DECAPS: Cancel shared terms, RMRS decode, verify via salted FO transform"
+    ],
+    strengths:[
+      "Based on coding theory \u2014 completely different math from lattices",
+      "Provides algorithm diversity against lattice-specific cryptanalysis",
+      "Binary arithmetic (XOR only) \u2014 no modular reduction needed",
+      "50+ years of study on syndrome decoding hardness"
+    ],
+    concerns:[
+      "Larger keys and ciphertexts than ML-KEM (~4\u00d7 to 9\u00d7)",
+      "Complex concatenated error-correcting code (RS\u2218RM with repetition)",
+      "Decryption relies on probabilistic ECC \u2014 DFR must be carefully bounded"
+    ],
+    overview:"HQC works in binary polynomial rings F\u2082[X]/(X\u207f\u22121) where n is a carefully chosen prime. The public key is a syndrome s = x + h\xb7y where x and y are sparse binary vectors with fixed Hamming weight \u03c9. Security rests on the difficulty of recovering sparse secrets from their syndrome \u2014 the quasi-cyclic syndrome decoding problem. Encapsulation encodes a random message through a concatenated Reed-Solomon/Reed-Muller code, then masks it using the public syndrome. The receiver uses their secret key to cancel the masking terms, leaving the encoded message plus sparse noise, which the error-correcting code removes."
+  }
+];
+
+const TIMELINE = [
+  {year:"1994",event:"Shor's algorithm",desc:"Peter Shor publishes quantum algorithms that break RSA, DH, and ECDH in polynomial time",color:"#22d3ee"},
+  {year:"2016",event:"NIST PQC competition",desc:"NIST initiates post-quantum standardization process with 69 submissions",color:"#22d3ee"},
+  {year:"2022",event:"NIST selects finalists",desc:"CRYSTALS-Kyber (now ML-KEM) selected as primary KEM; HQC advances to Round 4",color:"#22d3ee"},
+  {year:"2024",event:"FIPS 203 published",desc:"ML-KEM becomes a Federal standard; mandatory for US government systems",color:"#22d3ee"},
+  {year:"2025",event:"HQC standardization",desc:"HQC selected for standardization as algorithm-diversity backup KEM",color:"#f59e0b"},
+  {year:"2030+",event:"Harvest now, decrypt later",desc:"Adversaries collecting encrypted traffic today may decrypt it with future quantum computers",color:"#ef4444"},
+];
+
+const CMP_ROWS = [
+  ["Hard problem","Module-LWE","QCSD"],
+  ["Algebraic structure","\u2124q[X]/(X\u00b2\u2075\u2076+1), q=3329","F\u2082[X]/(X\u207f\u22121), n=17669"],
+  ["Arithmetic","Mod-q (NTT butterfly)","Binary XOR (no carries)"],
+  ["Error correction","None needed (exact)","Reed-Solomon \u2218 Reed-Muller"],
+  ["Public key (128-bit)","1,184 B","2,249 B"],
+  ["Ciphertext (128-bit)","1,088 B","4,497 B"],
+  ["FO variant","FO\u22a5\u2098","SFO\u22a5\u2098 (salted)"],
+  ["Multi-target defense","Via H(ek) binding","128-bit salt in ciphertext"],
+  ["Decryption failures","\u22482\u207b\u00b9\u2076\u2074","< 2\u207b\u00b9\u00b2\u2078 (DFR)"],
+  ["Best known attack","Primal sieve ~2\u00b9\u2074\u00b3","ISD ~2\u00b9\u00b2\u2078"],
+  ["NIST status","FIPS 203 (2024)","Standardization (2025)"],
+];
+
+/* ── Particle background ── */
+(function initParticles(){
+  const c = document.getElementById('pcanvas');
+  const ctx = c.getContext('2d');
+  const colors = ["#22d3ee","#f59e0b","#a78bfa","#34d399","#f87171"];
+  let W, H, parts = [];
+
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W*2; c.height = H*2;
+    c.style.width = W+'px'; c.style.height = H+'px';
+    ctx.setTransform(2,0,0,2,0,0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for(let i=0;i<60;i++) parts.push({
+    x:Math.random()*W, y:Math.random()*H,
+    vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.3,
+    r:Math.random()*1.5+.5,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    alpha:Math.random()*.3+.1
+  });
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(const p of parts){
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.color; ctx.globalAlpha=p.alpha; ctx.fill();
+    }
+    ctx.globalAlpha=.04; ctx.strokeStyle="#64748b"; ctx.lineWidth=.5;
+    for(let i=0;i<parts.length;i++){
+      for(let j=i+1;j<parts.length;j++){
+        const dx=parts[i].x-parts[j].x, dy=parts[i].y-parts[j].y;
+        if(dx*dx+dy*dy<12000){
+          ctx.beginPath(); ctx.moveTo(parts[i].x,parts[i].y);
+          ctx.lineTo(parts[j].x,parts[j].y); ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha=1;
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ── Size chart ── */
+(function buildSizeChart(){
+  const el = document.getElementById('sizeChart');
+  const data = [
+    {label:"RSA-2048",ek:256,ct:256,color:"#ef4444",broken:true},
+    {label:"ECDH P-256",ek:32,ct:32,color:"#ef4444",broken:true},
+    {label:"ML-KEM-768",ek:1184,ct:1088,color:"#22d3ee",broken:false},
+    {label:"HQC-128",ek:2249,ct:4497,color:"#f59e0b",broken:false},
+  ];
+  const max = 4500;
+  let html = '';
+  for(const d of data){
+    const labelStyle = d.broken ? `color:${d.color}88;text-decoration:line-through` : `color:${d.color}`;
+    html += `<div class="size-row">
+      <div class="size-label" style="${labelStyle}">${d.label}</div>
+      <div class="size-bars">
+        <div class="size-bar-row"><div class="size-bar-tag">ek</div><div class="size-bar" style="width:${(d.ek/max)*100}%;background:${d.color}60"></div><span class="size-bar-val">${d.ek}B</span></div>
+        <div class="size-bar-row"><div class="size-bar-tag">ct</div><div class="size-bar" style="width:${(d.ct/max)*100}%;background:${d.color}90"></div><span class="size-bar-val">${d.ct}B</span></div>
+      </div>
+    </div>`;
+  }
+  html += `<div class="size-legend"><span style="color:#ef4444">\u25a0</span> Broken by quantum computers &nbsp; <span style="color:#22d3ee">\u25a0</span> Lattice-based &nbsp; <span style="color:#f59e0b">\u25a0</span> Code-based</div>`;
+  el.innerHTML = html;
+})();
+
+/* ── Timeline ── */
+(function buildTimeline(){
+  const el = document.getElementById('timeline');
+  TIMELINE.forEach((t,i) => {
+    const div = document.createElement('div');
+    div.className = 'timeline-item';
+    div.style.transitionDelay = (i*0.1)+'s';
+    div.innerHTML = `<div class="timeline-dot" style="background:${t.color};box-shadow:0 0 8px ${t.color}40"></div>
+      <div class="timeline-year">${t.year}</div>
+      <div class="timeline-event">${t.event}</div>
+      <div class="timeline-desc">${t.desc}</div>`;
+    el.appendChild(div);
+    setTimeout(()=> div.classList.add('visible'), 400 + i*100);
+  });
+})();
+
+/* ── Scheme cards ── */
+(function buildSchemes(){
+  const container = document.getElementById('schemes');
+
+  SCHEMES.forEach((s, si) => {
+    const card = document.createElement('div');
+    card.className = 'scheme-card';
+    card.style.border = `1px solid ${s.color}20`;
+
+    // Params table
+    let paramRows = '';
+    for(const p of s.params){
+      paramRows += `<tr style="border-bottom:1px solid #1e293b"><td style="color:${s.color};font-weight:600">${p.level}</td><td>${p.sec}</td><td>${p.ek}</td><td>${p.ct}</td><td>${p.ss}</td></tr>`;
+    }
+
+    // Phases
+    let phaseHtml = '';
+    s.phases.forEach((p,i) => {
+      phaseHtml += `<div class="phase-item"><div class="phase-num" style="background:${s.color}15;border:1px solid ${s.color}30;color:${s.color}">${i+1}</div><span class="phase-text">${p}</span></div>`;
+    });
+
+    // Strengths
+    let strHtml = '';
+    s.strengths.forEach(t => { strHtml += `<div class="sc-item" style="border-left:2px solid #34d39930">${t}</div>`; });
+
+    // Concerns
+    let conHtml = '';
+    s.concerns.forEach(t => { conHtml += `<div class="sc-item" style="border-left:2px solid #f59e0b30">${t}</div>`; });
+
+    card.innerHTML = `
+      <div class="scheme-header" onclick="toggleScheme('${s.id}')">
+        <div class="scheme-icon" style="background:${s.color}18;border:1px solid ${s.color}30;color:${s.color}">${s.symbol}</div>
+        <div class="scheme-meta">
+          <div><span class="scheme-name" style="color:${s.color}">${s.name}</span><span class="scheme-std">${s.standard}</span></div>
+          <div class="scheme-sub">${s.fullName} — ${s.family}</div>
+        </div>
+        <div class="scheme-arrow ${si===0?'open':''}" id="arrow-${s.id}" style="color:${s.color}">\u25be</div>
+      </div>
+      <div class="scheme-body ${si===0?'open':''}" id="body-${s.id}">
+        <div class="hard-problem" style="border:1px solid ${s.color}15">
+          <div class="hp-label">HARD PROBLEM</div>
+          <div class="hp-name" style="color:${s.color}">${s.hardProblem}</div>
+          <div class="hp-math" style="background:${s.color}08;border:1px solid ${s.color}10">${s.mathCore}</div>
+        </div>
+        <div style="font-size:12px;color:#94a3b8;line-height:1.7;margin-bottom:14px">${s.overview}</div>
+        <div style="margin-bottom:14px">
+          <div class="section-label" style="margin-bottom:8px">PROTOCOL PHASES</div>
+          ${phaseHtml}
+        </div>
+        <div style="margin-bottom:14px">
+          <div class="section-label" style="margin-bottom:8px">PARAMETER SETS</div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr style="border-bottom:1px solid ${s.color}20"><th>Level</th><th>Security</th><th>Public Key</th><th>Ciphertext</th><th>Secret</th></tr></thead>
+              <tbody>${paramRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="sc-grid">
+          <div><div class="section-label" style="color:#34d399;margin-bottom:6px">STRENGTHS</div>${strHtml}</div>
+          <div><div class="section-label" style="color:#f59e0b;margin-bottom:6px">CONSIDERATIONS</div>${conHtml}</div>
+        </div>
+        <a href="${s.vizUrl}" target="_blank" rel="noopener noreferrer" class="viz-link" style="background:${s.color}12;border:1px solid ${s.color}30;color:${s.color}">
+          Explore ${s.name} Interactive 3D Visualization <span style="font-size:14px">\u2192</span>
+        </a>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+})();
+
+function toggleScheme(id){
+  const body = document.getElementById('body-'+id);
+  const arrow = document.getElementById('arrow-'+id);
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+/* ── Comparison table ── */
+(function buildComparison(){
+  const el = document.getElementById('comparison');
+  let rows = '';
+  CMP_ROWS.forEach(r => {
+    rows += `<tr style="border-bottom:1px solid #0f1729"><td style="color:#64748b">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`;
+  });
+  el.innerHTML = `<table class="data-table">
+    <thead><tr style="border-bottom:1px solid #1e293b"><th style="color:#475569">Property</th><th style="color:#22d3ee;font-size:10px">ML-KEM</th><th style="color:#f59e0b;font-size:10px">HQC</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+})();
+
+/* ── Viz link cards ── */
+(function buildVizLinks(){
+  const el = document.getElementById('vizLinks');
+  SCHEMES.forEach(s => {
+    el.innerHTML += `<a href="${s.vizUrl}" target="_blank" rel="noopener noreferrer" class="viz-card" style="border:1px solid ${s.color}25"
+      onmouseenter="this.style.borderColor='${s.color}50'" onmouseleave="this.style.borderColor='${s.color}25'">
+      <div class="glow" style="background:radial-gradient(circle at 100% 0%,${s.color}10 0%,transparent 70%)"></div>
+      <div class="name" style="color:${s.color}">${s.name}</div>
+      <div class="sub">${s.fullName}</div>
+      <div class="desc">Interactive 3D layer stack with per-operation pseudocode, data flow arrows, implementation details, and security rationale annotations.</div>
+      <div class="cta" style="color:${s.color}">Open visualization <span style="font-size:14px">\u2192</span></div>
+    </a>`;
+  });
+})();
+</script>
+</body>
+</html>
